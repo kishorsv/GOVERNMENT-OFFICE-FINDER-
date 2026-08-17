@@ -1,10 +1,17 @@
 # CivicFind 🏛️
 
-> Find the Right Government Service. Find the Right Office.
+ Find the Right Government Service. Find the Right Office.
 
 **CivicFind** is an independent, India-focused civic-information platform that helps citizens discover government services, identify the right department and office, understand required documents, and reach official government sources — powered by intelligent search, an interactive map, and a grounded AI assistant.
 
-> ⚠️ **CivicFind is NOT an official government website.** It is an independent civic-information platform. It never impersonates the Government of India or any state government, never invents government information, and always links to official sources. Every record shows its verification status, source and last-verified date.
+ ⚠️ **CivicFind is NOT an official government website.** It is an independent civic-information platform. It never impersonates the Government of India or any state government, never invents government information, and always links to official sources. Every record shows its verification status, source and last-verified date.
+
+ ## 🌐 Live Demo
+
+🚀 **[CivicFind — Government Office Finder](https://government-office-finder.vercel.app/)**
+
+Explore the live project:
+https://government-office-finder.vercel.app/
 
 ---
 
