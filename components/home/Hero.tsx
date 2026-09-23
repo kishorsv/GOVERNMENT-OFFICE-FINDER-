@@ -90,8 +90,8 @@ export function Hero() {
           className="mx-auto max-w-3xl text-center"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white/80 backdrop-blur">
-            <BadgeCheck className="h-3.5 w-3.5 text-mint-400" aria-hidden />
-            Independent civic-information platform · India
+            <Sparkles className="h-3.5 w-3.5 text-mint-400" aria-hidden />
+            CivicPulse AI · Government Office Finder 2.0
           </span>
 
           <h1 className="mt-6 text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-6xl lg:text-[4.25rem] text-balance">

@@ -5,18 +5,18 @@ import { PageHero } from "@/components/layout/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
-  title: "Civic AI Assistant",
+  title: "CivicPulse AI Assistant",
   description:
-    "Ask Civic AI about government services in plain language. It identifies intent, searches the verified knowledge base, considers your location, and shows official sources for every answer."
+    "Ask CivicPulse AI about government services and offices in plain language. Grounded in verified databases with document checklists, real-time status, and official portal citations."
 };
 
 export default function AiPage() {
   return (
     <>
       <PageHero
-        eyebrow="Civic AI"
-        title="Your guide to finding government services"
-        description="Ask in plain language — services, problems, departments or offices. Civic AI understands intent, searches the verified knowledge base, uses your location only when you allow it, and always shows its sources."
+        eyebrow="CivicPulse AI"
+        title="Real-Time Civic Intelligence Assistant"
+        description="Ask in plain language — services, problems, documents, departments or offices. CivicPulse AI understands your intent, verifies requirements, provides document checklists, and always cites authoritative government sources."
       />
       <section className="section-pad pt-10">
         <div className="container-civic grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -26,13 +26,14 @@ export default function AiPage() {
           <aside className="space-y-5">
             <Reveal delay={0.1}>
               <div className="card-civic p-5">
-                <h2 className="text-sm font-bold text-navy-900">What Civic AI can do</h2>
+                <h2 className="text-sm font-bold text-navy-900">What CivicPulse AI can do</h2>
                 <ul className="mt-3 space-y-2.5 text-[13px] text-navy-700">
                   {[
-                    "Identify which service or department you need",
-                    "Find nearby offices with distance & verification",
-                    "List typical documents and process steps",
-                    "Link to official sources for every answer"
+                    "Identify responsible service and department for your problem",
+                    "Assemble official document checklists and pre-visit steps",
+                    "Find nearby offices with distance and real-time status",
+                    "Highlight local disruptions, weather alerts and accessibility",
+                    "Link directly to verified official government sources"
                   ].map((t) => (
                     <li key={t} className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-mint-500" aria-hidden />

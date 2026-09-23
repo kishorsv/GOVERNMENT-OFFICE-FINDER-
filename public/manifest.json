@@ -1,0 +1,16 @@
+{
+  "name": "CivicPulse AI — Government Office Finder 2.0",
+  "short_name": "CivicPulse AI",
+  "description": "Discover government offices, services, document checklists, and real-time civic intelligence.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A1630",
+  "theme_color": "#0A1630",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

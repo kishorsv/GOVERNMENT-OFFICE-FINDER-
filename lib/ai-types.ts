@@ -1,5 +1,6 @@
 import type { Office, Service } from "@/data/types";
 import type { Ranked } from "./search";
+import type { DocumentChecklist } from "./service-intelligence";
 
 export interface AiSourceRef {
   label: string;
@@ -8,11 +9,13 @@ export interface AiSourceRef {
 }
 
 export interface AiBlock {
-  kind: "text" | "service" | "offices" | "source" | "notice";
+  kind: "text" | "service" | "offices" | "source" | "notice" | "checklist" | "status";
   text?: string;
   service?: Service;
   offices?: Ranked<Office>[];
   sources?: AiSourceRef[];
+  checklist?: DocumentChecklist;
+  statusAlert?: string;
 }
 
 export interface AiResponse {

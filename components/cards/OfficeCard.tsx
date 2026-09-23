@@ -74,11 +74,18 @@ export function OfficeCard({
         </div>
       )}
 
-      {office.workingHours && (
-        <p className="mt-3 flex items-center gap-1.5 text-[11px] text-navy-500">
-          <Clock className="h-3.5 w-3.5" aria-hidden /> {office.workingHours.days} · {office.workingHours.hours}
-        </p>
-      )}
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-navy-500">
+        {office.workingHours && (
+          <span className="flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5 text-navy-400" aria-hidden /> {office.workingHours.days} · {office.workingHours.hours}
+          </span>
+        )}
+        {office.accessibility.wheelchairAccess === true && (
+          <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700">
+            ♿ Wheelchair Access
+          </span>
+        )}
+      </div>
 
       <div className={`mt-4 flex items-center gap-2 ${compact ? "" : ""}`}>
         <Link href={`/offices/${office.slug}`} className="btn-primary flex-1 !px-3 !py-2 text-xs">

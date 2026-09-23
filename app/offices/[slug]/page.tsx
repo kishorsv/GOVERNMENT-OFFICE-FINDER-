@@ -28,6 +28,7 @@ import { ReportForm } from "@/components/report/ReportForm";
 import { ServiceCard } from "@/components/cards/ServiceCard";
 import { SaveButton } from "@/components/dashboard/SaveButton";
 import { OfficeDetailMapGate } from "@/components/map/OfficeDetailMapGate";
+import { OfficeDigitalTwin } from "@/components/offices/OfficeDigitalTwin";
 
 
 export function generateStaticParams() {
@@ -98,6 +99,10 @@ export default function OfficeDetailPage({ params }: { params: { slug: string } 
         <div className="container-civic grid gap-8 lg:grid-cols-[1fr_380px]">
           {/* main */}
           <div className="space-y-8">
+            <Reveal>
+              <OfficeDigitalTwin office={office} />
+            </Reveal>
+
             <Reveal>
               <section aria-labelledby="overview" className="card-civic p-6 sm:p-7">
                 <h2 id="overview" className="flex items-center gap-2.5 text-xl font-bold text-navy-900">

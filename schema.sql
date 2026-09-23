@@ -207,10 +207,92 @@ CREATE TABLE audit_logs (
 
 CREATE INDEX idx_audit_target ON audit_logs (target_type, target_id);
 
--- ── Helpers ──────────────────────────────────────────────────────────
--- Nearby offices within a radius (km):
--- SELECT id, name,
---        ST_Distance(location, ST_MakePoint($lng, $lat)::geography) / 1000 AS distance_km
--- FROM offices
--- WHERE ST_DWithin(location, ST_MakePoint($lng, $lat)::geography, $radius_km * 1000)
--- ORDER BY distance_km;
+-- ── CivicPulse AI Intelligence Migrations ──────────────────────────────
+
+-- ── Office Real-time Status ──────────────────────────────────────────
+CREATE TABLE office_status (
+  office_id            TEXT PRIMARY KEY REFERENCES offices(id) ON DELETE CASCADE,
+  status               TEXT NOT NULL CHECK (status IN ('open', 'closed', 'break', 'unknown')),
+  confidence           TEXT NOT NULL CHECK (confidence IN ('high', 'medium', 'low', 'unknown')),
+  source               TEXT NOT NULL,
+  appointment_required BOOLEAN NOT NULL DEFAULT FALSE,
+  live_note            TEXT,
+  verified_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ── Citizen Verification Events ──────────────────────────────────────
+CREATE TABLE verification_events (
+  id              TEXT PRIMARY KEY,
+  office_id       TEXT NOT NULL REFERENCES offices(id) ON DELETE CASCADE,
+  user_id         TEXT REFERENCES users(id) ON DELETE SET NULL,
+  checks          JSONB NOT NULL DEFAULT '{}', -- { officeExists, addressCorrect, phoneCorrect, ... }
+  reported_status TEXT CHECK (reported_status IN ('open', 'closed', 'break', 'unknown')),
+  notes           TEXT,
+  ip_hash         TEXT,
+  user_role       TEXT DEFAULT 'citizen',
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_verification_events_office ON verification_events (office_id, created_at DESC);
+
+-- ── Civic Disruption Incidents ───────────────────────────────────────
+CREATE TABLE incidents (
+  id           TEXT PRIMARY KEY,
+  type         TEXT NOT NULL CHECK (type IN ('flooding', 'road_closure', 'construction', 'temporary_closure', 'relocation', 'severe_weather')),
+  title        TEXT NOT NULL,
+  description  TEXT NOT NULL,
+  severity     TEXT NOT NULL CHECK (severity IN ('low', 'moderate', 'critical')),
+  location     GEOGRAPHY(Point, 4326) NOT NULL,
+  radius_km    NUMERIC(6, 2) NOT NULL DEFAULT 1.0,
+  source       TEXT NOT NULL,
+  confidence   TEXT NOT NULL CHECK (confidence IN ('high', 'medium', 'low', 'unknown')),
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at   TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX idx_incidents_location ON incidents USING GIST (location);
+CREATE INDEX idx_incidents_active ON incidents (expires_at) WHERE expires_at > now();
+
+-- ── Geospatial & Satellite Observations ─────────────────────────────
+CREATE TABLE satellite_observations (
+  id               TEXT PRIMARY KEY,
+  target_area      TEXT NOT NULL,
+  location         GEOGRAPHY(Point, 4326) NOT NULL,
+  observation_type TEXT NOT NULL,
+  severity         TEXT NOT NULL CHECK (severity IN ('clear', 'caution', 'impassable')),
+  confidence       TEXT NOT NULL CHECK (confidence IN ('high', 'medium', 'low', 'unknown')),
+  satellite_source TEXT NOT NULL,
+  observed_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  details          TEXT,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_satellite_obs_location ON satellite_observations USING GIST (location);
+
+-- ── AI Queries & Intent Logs ─────────────────────────────────────────
+CREATE TABLE ai_queries (
+  id              TEXT PRIMARY KEY,
+  query           TEXT NOT NULL,
+  detected_intent TEXT,
+  service_id      TEXT REFERENCES services(id),
+  office_count    INT NOT NULL DEFAULT 0,
+  confidence      TEXT,
+  provider        TEXT NOT NULL DEFAULT 'local',
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ── Civic Alert Subscriptions ────────────────────────────────────────
+CREATE TABLE notifications (
+  id                      TEXT PRIMARY KEY,
+  user_id                 TEXT REFERENCES users(id) ON DELETE CASCADE,
+  email                   TEXT,
+  phone                   TEXT,
+  office_ids              TEXT[] NOT NULL DEFAULT '{}',
+  service_ids             TEXT[] NOT NULL DEFAULT '{}',
+  notify_on_disruption    BOOLEAN NOT NULL DEFAULT TRUE,
+  notify_on_status_change BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at              TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+

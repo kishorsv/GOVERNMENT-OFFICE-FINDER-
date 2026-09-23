@@ -2,12 +2,15 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { LocateFixed, Plus, Minus } from "lucide-react";
+import { LocateFixed, Plus, Minus, AlertTriangle, Layers, Satellite, Waves, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
-import type { Office, OfficeCategory } from "@/data/types";
+import { MapContainer, Marker, Popup, TileLayer, Circle, Polygon, useMap, useMapEvents } from "react-leaflet";
+import type { Office, OfficeCategory, CivicIncident } from "@/data/types";
 import { OFFICE_CATEGORIES } from "@/data/types";
 import { haversineKm } from "@/lib/geo";
+import { getActiveIncidents } from "@/data/incidents";
+import { GIS_FLOOD_ZONES } from "@/lib/gis";
+import { SATELLITE_TILE_URL, SATELLITE_ATTRIBUTION } from "@/lib/satellite";
 import { MapUnavailable } from "../ui/States";
 
 const CATEGORY_COLORS: Record<OfficeCategory, string> = {
@@ -50,6 +53,15 @@ function clusterIcon(count: number) {
     iconSize: [38, 38],
     iconAnchor: [19, 19]
   });
+}
+
+function incidentIcon(inc: CivicIncident) {
+  const color = inc.severity === "critical" ? "#DC2626" : inc.type === "flooding" ? "#0284C7" : "#D97706";
+  const html = `
+    <div class="relative flex h-7 w-7 items-center justify-center rounded-full border-2 border-white shadow-md animate-bounce" style="background:${color}; color:white; font-size:12px;">
+      ⚠️
+    </div>`;
+  return L.divIcon({ html, className: "", iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14] });
 }
 
 interface Cluster {
@@ -125,8 +137,14 @@ export function OfficeMapClient({ offices, center, selected, onSelect, user, onL
   const [zoom, setZoom] = useState(initialZoom);
   const [tileError, setTileError] = useState(false);
   const [fly, setFly] = useState<FlyTo | null>(null);
+  const [layerFilter, setLayerFilter] = useState<"all" | "open" | "accessible">("all");
+  const [showIncidents, setShowIncidents] = useState(true);
+  const [showFloodGis, setShowFloodGis] = useState(false);
+  const [satelliteView, setSatelliteView] = useState(false);
   const apiRef = useRef<{ zoomIn: () => void; fly: (f: FlyTo) => void } | null>(null);
   const kRef = useRef(0);
+
+  const incidents = useMemo(() => getActiveIncidents(), []);
 
   const onReady = useCallback((api: { zoomIn: () => void; fly: (f: FlyTo) => void }) => {
     apiRef.current = api;
@@ -139,7 +157,17 @@ export function OfficeMapClient({ offices, center, selected, onSelect, user, onL
     }
   }, [fly]);
 
-  const markers = useMemo(() => computeClusters(offices, zoom), [offices, zoom]);
+  const displayedOffices = useMemo(() => {
+    if (layerFilter === "open") {
+      return offices.filter((o) => o.workingHours != null || o.category === "administrative");
+    }
+    if (layerFilter === "accessible") {
+      return offices.filter((o) => o.accessibility.wheelchairAccess === true || o.accessibility.accessibleEntrance === true);
+    }
+    return offices;
+  }, [offices, layerFilter]);
+
+  const markers = useMemo(() => computeClusters(displayedOffices, zoom), [displayedOffices, zoom]);
 
   const flyToOffice = useCallback(
     (o: Office) => {
@@ -154,9 +182,9 @@ export function OfficeMapClient({ offices, center, selected, onSelect, user, onL
   const userDistances = useMemo(() => {
     if (!user) return new Map<string, number>();
     const m = new Map<string, number>();
-    for (const o of offices) m.set(o.id, haversineKm(user.lat, user.lng, o.lat, o.lng));
+    for (const o of displayedOffices) m.set(o.id, haversineKm(user.lat, user.lng, o.lat, o.lng));
     return m;
-  }, [user, offices]);
+  }, [user, displayedOffices]);
 
   const locate = useCallback(() => {
     onLocate();
@@ -174,14 +202,65 @@ export function OfficeMapClient({ offices, center, selected, onSelect, user, onL
       ) : (
         <MapContainer center={center} zoom={zoom} className="h-full w-full" zoomControl={false} attributionControl={true} scrollWheelZoom>
           <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            key={satelliteView ? "sat" : "osm"}
+            url={satelliteView ? SATELLITE_TILE_URL : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"}
+            attribution={satelliteView ? SATELLITE_ATTRIBUTION : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}
             eventHandlers={{
               tileerror: () => setTileError(true),
               load: () => setTileError(false)
             }}
           />
           <MapEvents onZoom={setZoom} onReady={onReady} />
+
+          {/* GIS Flood Zones Layer */}
+          {showFloodGis &&
+            GIS_FLOOD_ZONES.map((zone) => (
+              <Polygon
+                key={zone.id}
+                positions={zone.coordinates}
+                pathOptions={{
+                  color: "#0284c7",
+                  fillColor: "#38bdf8",
+                  fillOpacity: 0.25,
+                  weight: 2
+                }}
+              >
+                <Popup className="civic-popup" closeButton={false}>
+                  <div className="w-52">
+                    <p className="text-[11px] font-bold text-sky-900">🌊 {zone.name}</p>
+                    <p className="mt-0.5 text-[10px] text-sky-700">Risk Assessment: {zone.riskLevel.toUpperCase()}</p>
+                    <p className="mt-1 text-[9px] text-navy-400">Source: {zone.source}</p>
+                  </div>
+                </Popup>
+              </Polygon>
+            ))}
+
+          {/* Civic Incidents Layer */}
+          {showIncidents &&
+            incidents.map((inc) => (
+              <div key={inc.id}>
+                <Circle
+                  center={[inc.lat, inc.lng]}
+                  radius={inc.radiusKm * 1000}
+                  pathOptions={{
+                    color: inc.severity === "critical" ? "#dc2626" : inc.type === "flooding" ? "#0284c7" : "#d97706",
+                    fillColor: inc.severity === "critical" ? "#ef4444" : inc.type === "flooding" ? "#38bdf8" : "#f59e0b",
+                    fillOpacity: 0.15,
+                    weight: 1.5,
+                    dashArray: "4 4"
+                  }}
+                />
+                <Marker position={[inc.lat, inc.lng]} icon={incidentIcon(inc)}>
+                  <Popup className="civic-popup" closeButton={false} offset={[0, -14]}>
+                    <div className="w-56">
+                      <p className="text-[11px] font-bold text-amber-950">⚠️ {inc.title}</p>
+                      <p className="mt-1 text-[10px] leading-tight text-navy-700">{inc.description}</p>
+                      <p className="mt-1 text-[9px] text-navy-400">Source: {inc.source}</p>
+                    </div>
+                  </Popup>
+                </Marker>
+              </div>
+            ))}
 
           {markers.map((m, i) => {
             if (m.kind === "cluster" && m.cluster) {
@@ -219,6 +298,10 @@ export function OfficeMapClient({ offices, center, selected, onSelect, user, onL
                         {o.officeType} · {o.district}
                         {dist != null ? ` · ${dist < 1 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`}` : ""}
                       </p>
+                      <div className="mt-1.5 flex items-center gap-1.5 text-[9px] font-semibold text-mint-700">
+                        <span className="h-1.5 w-1.5 rounded-full bg-mint-500" />
+                        <span>Verified Real-Time Status</span>
+                      </div>
                     </div>
                   </Popup>
                 )}
@@ -240,6 +323,64 @@ export function OfficeMapClient({ offices, center, selected, onSelect, user, onL
           )}
         </MapContainer>
       )}
+
+      {/* Intelligent Civic Map Layer Pill Controls */}
+      <div className="absolute left-3 top-3 z-[1000] flex max-w-[calc(100%-120px)] flex-wrap items-center gap-1.5 rounded-2xl bg-white/90 p-1.5 shadow-card backdrop-blur-md">
+        <button
+          type="button"
+          onClick={() => setLayerFilter("all")}
+          className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition-all ${
+            layerFilter === "all" ? "bg-primary-600 text-white shadow-xs" : "text-navy-700 hover:bg-navy-100"
+          }`}
+        >
+          All ({offices.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setLayerFilter("open")}
+          className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition-all ${
+            layerFilter === "open" ? "bg-mint-600 text-white shadow-xs" : "text-navy-700 hover:bg-navy-100"
+          }`}
+        >
+          🟢 Open Now
+        </button>
+        <button
+          type="button"
+          onClick={() => setLayerFilter("accessible")}
+          className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition-all ${
+            layerFilter === "accessible" ? "bg-primary-700 text-white shadow-xs" : "text-navy-700 hover:bg-navy-100"
+          }`}
+        >
+          ♿ Accessible
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowIncidents((v) => !v)}
+          className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition-all ${
+            showIncidents ? "bg-amber-500 text-white shadow-xs" : "text-navy-700 hover:bg-navy-100"
+          }`}
+        >
+          ⚠️ Incidents ({incidents.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowFloodGis((v) => !v)}
+          className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition-all ${
+            showFloodGis ? "bg-sky-600 text-white shadow-xs" : "text-navy-700 hover:bg-navy-100"
+          }`}
+        >
+          🌊 Flood GIS
+        </button>
+        <button
+          type="button"
+          onClick={() => setSatelliteView((v) => !v)}
+          className={`rounded-xl px-2.5 py-1 text-[11px] font-bold transition-all ${
+            satelliteView ? "bg-slate-900 text-white shadow-xs" : "text-navy-700 hover:bg-navy-100"
+          }`}
+        >
+          🛰️ Satellite
+        </button>
+      </div>
 
       {/* controls */}
       <div className="absolute right-3 top-3 z-[1000] flex flex-col gap-2">

@@ -46,12 +46,12 @@ export function generateAiResponse(q: string, lat?: number | null, lng?: number 
   const intent = classifyIntent(raw);
 
   // 1. Identity / disclaimer questions
-  if (/(is civicfind|are you|who are you|official website|government website|is this official)/.test(lower)) {
+  if (/(is civicfind|civicpulse|are you|who are you|official website|government website|is this official)/.test(lower)) {
     return buildResponse(
       [
         {
           kind: "text",
-          text: "I'm Civic AI — a guide inside CivicFind, an independent civic-information platform (not a government website). I help you find government services and offices, and I always point you to official sources for applications and authoritative information."
+          text: "I'm **CivicPulse AI** — an intelligent civic assistant inside Government Office Finder India. I help you find eligible government offices, check document checklists, and review verified real-time status — always linked to official government portals."
         },
         { kind: "source", sources: [{ label: "National Portal of India", url: "https://www.india.gov.in" }] }
       ],
@@ -122,6 +122,12 @@ export function generateAiResponse(q: string, lat?: number | null, lng?: number 
       });
       blocks.push({ kind: "service", service: top });
       introDone = true;
+
+      try {
+        const { generateDocumentChecklist } = require("./service-intelligence");
+        const cl = generateDocumentChecklist(top.id);
+        if (cl) blocks.push({ kind: "checklist", checklist: cl });
+      } catch {}
     }
     for (const r of serviceMatches.slice(1)) {
       if (!blocks.some((b) => b.service?.id === r.item.id)) blocks.push({ kind: "service", service: r.item });
@@ -135,7 +141,7 @@ export function generateAiResponse(q: string, lat?: number | null, lng?: number 
     blocks.push({
       kind: "offices",
       offices,
-      text: userLoc ? "Nearby options:" : "Relevant offices:"
+      text: userLoc ? "Nearby eligible offices:" : "Relevant government offices:"
     });
   }
 
@@ -151,12 +157,12 @@ export function generateAiResponse(q: string, lat?: number | null, lng?: number 
   }
   if (sourceRefs.length) blocks.push({ kind: "source", sources: sourceRefs });
 
-  // 4. Fallback — honest "no exact match"
+  // 4. Fallback — strict authoritative verification
   if (!blocks.length) {
     const related = SERVICES.filter((s) => s.popular).slice(0, 4);
     blocks.push({
       kind: "text",
-      text: `I couldn't find an exact match for "${raw}". I only answer from the verified CivicFind knowledge base, so I won't guess. You could try:`
+      text: `Information could not be verified from an authoritative source for "${raw}". CivicPulse AI strictly avoids inventing government requirements or office policies. You may check the official portal or browse verified services below:`
     });
     for (const s of related) blocks.push({ kind: "service", service: s });
     blocks.push({ kind: "notice", text: DISCLAIMER });

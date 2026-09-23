@@ -22,11 +22,14 @@ export function Logo({ dark = false, size = "md" }: { dark?: boolean; size?: "md
         <span className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-white bg-mint-500" />
       </span>
       <span className="flex flex-col leading-none">
-        <span className={`font-display font-extrabold tracking-tight ${dark ? "text-white" : "text-navy-900"} ${size === "lg" ? "text-xl" : "text-lg"}`}>
-          Civic<span className="text-primary-600">Find</span>
+        <span className={`flex items-center gap-1.5 font-display font-extrabold tracking-tight ${dark ? "text-white" : "text-navy-900"} ${size === "lg" ? "text-xl" : "text-lg"}`}>
+          <span>Civic<span className="text-primary-600">Pulse</span></span>
+          <span className="rounded-md bg-gradient-to-r from-primary-600 to-mint-600 px-1.5 py-0.5 text-[9.5px] font-black uppercase text-white shadow-2xs">
+            AI
+          </span>
         </span>
-        <span className={`mt-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] ${dark ? "text-white/60" : "text-navy-400"}`}>
-          Civic Information Platform
+        <span className={`mt-1 text-[9px] font-semibold uppercase tracking-[0.12em] ${dark ? "text-white/60" : "text-navy-400"}`}>
+          Gov Office Finder 2.0
         </span>
       </span>
     </Link>

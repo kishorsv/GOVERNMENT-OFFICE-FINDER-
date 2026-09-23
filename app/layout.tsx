@@ -13,18 +13,19 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", displa
 export const metadata: Metadata = {
   metadataBase: new URL("https://civicfind.example.com"),
   title: {
-    default: "CivicFind — Find the Right Government Service. Find the Right Office.",
-    template: "%s · CivicFind"
+    default: "CivicPulse AI — Government Office Finder 2.0 | Find Services & Verified Offices",
+    template: "%s · CivicPulse AI"
   },
   description:
-    "CivicFind is an independent India-focused civic-information platform to discover government services, find the right department and office, understand required documents, and reach official government sources.",
-  keywords: ["government services India", "government offices", "RTO", "certificates", "civic services", "CivicFind"],
+    "CivicPulse AI (Government Office Finder 2.0) is a real-time civic intelligence platform to discover government services, eligible offices, document checklists, live counter status, and authoritative government sources.",
+  keywords: ["government services India", "government offices", "RTO", "certificates", "civic services", "CivicPulse", "CivicFind"],
+  manifest: "/manifest.json",
   openGraph: {
     type: "website",
-    siteName: "CivicFind",
-    title: "CivicFind — Find the Right Government Service. Find the Right Office.",
+    siteName: "CivicPulse AI",
+    title: "CivicPulse AI — Government Office Finder 2.0",
     description:
-      "Discover government offices, services, departments and public facilities near you — with clear information, intelligent search and trusted official sources."
+      "Discover government offices, services, departments and public facilities near you with document checklists, real-time status, and verified official portals."
   },
   robots: { index: true, follow: true },
   icons: {

@@ -87,7 +87,7 @@ export function Navbar({ signedIn }: { signedIn?: boolean }) {
             <Heart className="h-4 w-4" aria-hidden /> {t("nav.dashboard")}
           </Link>
           <Link href="/ai" className="btn-primary hidden !py-2 text-xs md:inline-flex">
-            <Sparkles className="h-4 w-4" aria-hidden /> Ask Civic AI
+            <Sparkles className="h-4 w-4" aria-hidden /> CivicPulse AI
           </Link>
           <button
             className={`rounded-xl p-2.5 lg:hidden ${isDark ? "text-white hover:bg-white/10" : "text-navy-800 hover:bg-navy-50"}`}

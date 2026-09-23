@@ -54,7 +54,14 @@ const DICT: Record<Locale, Record<string, string>> = {
     "access.highContrast": "High contrast",
     "access.largeText": "Large text",
     "access.simpleLanguage": "Simple language",
-    "disclaimer": "CivicFind is an independent civic-information platform. Government information may change. Always verify important details through the relevant official government source before visiting or submitting an application."
+    "civicpulse.name": "CivicPulse AI",
+    "civicpulse.digitalTwin": "Office Digital Twin",
+    "civicpulse.verifyOffice": "Verify this office",
+    "civicpulse.routeIntel": "Route Intelligence",
+    "civicpulse.statusOpen": "Open Now",
+    "civicpulse.incidents": "Civic Incidents",
+    "civicpulse.satellite": "Satellite View",
+    "disclaimer": "CivicFind / CivicPulse is an independent civic-information platform. Government information may change. Always verify important details through the relevant official government source before visiting or submitting an application."
   },
   hi: {
     "tagline": "सही सरकारी सेवा खोजें। सही कार्यालय खोजें।",
@@ -95,7 +102,14 @@ const DICT: Record<Locale, Record<string, string>> = {
     "access.highContrast": "उच्च कंट्रास्ट",
     "access.largeText": "बड़ा टेक्स्ट",
     "access.simpleLanguage": "सरल भाषा",
-    "disclaimer": "CivicFind एक स्वतंत्र नागरिक-सूचना मंच है। सरकारी जानकारी बदल सकती है। जाने या आवेदन करने से पहले प्रासंगिक आधिकारिक सरकारी स्रोत से महत्वपूर्ण विवरण सत्यापित करें।"
+    "civicpulse.name": "CivicPulse AI",
+    "civicpulse.digitalTwin": "कार्यालय डिजिटल ट्विन",
+    "civicpulse.verifyOffice": "इस कार्यालय को सत्यापित करें",
+    "civicpulse.routeIntel": "मार्ग बुद्धिमत्ता",
+    "civicpulse.statusOpen": "अभी खुला है",
+    "civicpulse.incidents": "नागरिक घटनाएं",
+    "civicpulse.satellite": "उपग्रह दृश्य",
+    "disclaimer": "CivicFind / CivicPulse एक स्वतंत्र नागरिक-सूचना मंच है। सरकारी जानकारी बदल सकती है। जाने या आवेदन करने से पहले प्रासंगिक आधिकारिक सरकारी स्रोत से महत्वपूर्ण विवरण सत्यापित करें।"
   },
   kn: {
     "tagline": "ಸರಿಯಾದ ಸರ್ಕಾರಿ ಸೇವೆಯನ್ನು ಹುಡುಕಿ. ಸರಿಯಾದ ಕಚೇರಿಯನ್ನು ಹುಡುಕಿ.",
@@ -136,7 +150,14 @@ const DICT: Record<Locale, Record<string, string>> = {
     "access.highContrast": "ಹೆಚ್ಚಿನ ಕಾಂಟ್ರಾಸ್ಟ್",
     "access.largeText": "ದೊಡ್ಡ ಪಠ್ಯ",
     "access.simpleLanguage": "ಸರಳ ಭಾಷೆ",
-    "disclaimer": "CivicFind ಒಂದು ಸ್ವತಂತ್ರ ನಾಗರಿಕ-ಮಾಹಿತಿ ವೇದಿಕೆ. ಸರ್ಕಾರಿ ಮಾಹಿತಿ ಬದಲಾಗಬಹುದು. ಭೇಟಿ ನೀಡುವ ಅಥವಾ ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ಸಂಬಂಧಿತ ಅಧಿಕೃತ ಸರ್ಕಾರಿ ಮೂಲದ ಮೂಲಕ ಪ್ರಮುಖ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+    "civicpulse.name": "CivicPulse AI",
+    "civicpulse.digitalTwin": "ಕಚೇರಿ ಡಿಜಿಟಲ್ ಅವಳಿ",
+    "civicpulse.verifyOffice": "ಈ ಕಚೇರಿಯನ್ನು ಪರಿಶೀಲಿಸಿ",
+    "civicpulse.routeIntel": "ಮಾರ್ಗ ಬುದ್ಧಿಮತ್ತೆ",
+    "civicpulse.statusOpen": "ಈಗ ತೆರೆದಿದೆ",
+    "civicpulse.incidents": "ನಾಗರಿಕ ಅಡಚಣೆಗಳು",
+    "civicpulse.satellite": "ಉಪಗ್ರಹ ನೋಟ",
+    "disclaimer": "CivicFind / CivicPulse ಒಂದು ಸ್ವತಂತ್ರ ನಾಗರಿಕ-ಮಾಹಿತಿ ವೇದಿಕೆ. ಸರ್ಕಾರಿ ಮಾಹಿತಿ ಬದಲಾಗಬಹುದು. ಭೇಟಿ ನೀಡುವ ಅಥವಾ ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ಸಂಬಂಧಿತ ಅಧಿಕೃತ ಸರ್ಕಾರಿ ಮೂಲದ ಮೂಲಕ ಪ್ರಮುಖ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
   }
 };
 

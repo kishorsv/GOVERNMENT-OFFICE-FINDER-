@@ -132,6 +132,12 @@ export interface Service {
   lastVerified: string;
   keywords: string[];
   popular?: boolean;
+  /** Service intelligence extensions */
+  fees?: string;
+  processingTime?: string;
+  appointmentRequired?: boolean;
+  eligibility?: string[];
+  officeIds?: string[];
 }
 
 export interface Department {
@@ -242,3 +248,116 @@ export const SERVICE_CATEGORIES: { id: ServiceCategory; emoji: string; blurb: st
   { id: "Social Security", emoji: "🛡️", blurb: "Pensions & social security schemes" },
   { id: "Public Safety", emoji: "🚨", blurb: "Police, emergency & public safety" }
 ];
+
+// ── CivicPulse AI Intelligence Models ──────────────────────────────────────
+
+export type ConfidenceLevel = "high" | "medium" | "low" | "unknown";
+
+export interface DataConfidenceEnvelope {
+  source: string;
+  sourceType: "official" | "crowdsourced" | "algorithmic" | "satellite_gis";
+  verifiedAt: string;
+  confidence: ConfidenceLevel;
+  expiresAt?: string;
+  updatedAt: string;
+}
+
+export type OfficeOpenStatus = "open" | "closed" | "break" | "unknown";
+
+export interface RealTimeOfficeStatus {
+  status: OfficeOpenStatus;
+  verifiedAt: string;
+  confidence: ConfidenceLevel;
+  source: string;
+  appointmentRequired: boolean;
+  lastKnownStatus?: OfficeOpenStatus;
+  lastKnownVerifiedAt?: string;
+  liveNote?: string;
+}
+
+export interface CitizenVerificationEvent {
+  id: string;
+  officeId: string;
+  checks: {
+    officeExists: boolean | null;
+    addressCorrect: boolean | null;
+    phoneCorrect: boolean | null;
+    hoursCorrect: boolean | null;
+    servicesAvailable: boolean | null;
+    accessibilityCorrect: boolean | null;
+  };
+  reportedStatus?: OfficeOpenStatus;
+  notes?: string;
+  createdAt: string;
+  userRole?: "citizen" | "admin" | "verified_volunteer";
+}
+
+export type IncidentType =
+  | "flooding"
+  | "road_closure"
+  | "construction"
+  | "temporary_closure"
+  | "relocation"
+  | "severe_weather";
+
+export type IncidentSeverity = "low" | "moderate" | "critical";
+
+export interface CivicIncident {
+  id: string;
+  type: IncidentType;
+  title: string;
+  description: string;
+  severity: IncidentSeverity;
+  lat: number;
+  lng: number;
+  radiusKm: number;
+  source: string;
+  createdAt: string;
+  updatedAt: string;
+  expiresAt: string;
+  confidence: ConfidenceLevel;
+  affectedOfficeIds?: string[];
+}
+
+export interface SatelliteObservation {
+  id: string;
+  targetArea: string;
+  lat: number;
+  lng: number;
+  observationType: "flood_inundation" | "road_accessibility" | "land_use" | "infrastructure";
+  severity: "clear" | "caution" | "impassable";
+  confidence: ConfidenceLevel;
+  sourceSatellite: string; // e.g. "Sentinel-2 / Copernicus", "ISRO Bhuvan", "Landsat-9"
+  observedAt: string;
+  details: string;
+}
+
+export interface GisFloodZone {
+  id: string;
+  name: string;
+  riskLevel: "low" | "moderate" | "high";
+  coordinates: [number, number][];
+  lastUpdated: string;
+  source: string;
+}
+
+export interface DemandPrediction {
+  level: "low" | "moderate" | "high";
+  score: number; // 0 - 100
+  peakHours: string;
+  bestTimeToVisit: string;
+  basis: string;
+  isPrediction: true;
+}
+
+export interface CivicAlertSubscription {
+  id: string;
+  email?: string;
+  phone?: string;
+  officeIds: string[];
+  serviceIds: string[];
+  notifyOnDisruption: boolean;
+  notifyOnStatusChange: boolean;
+  createdAt: string;
+}
+

@@ -10,7 +10,11 @@ import {
   RotateCcw,
   Send,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  CheckCircle2,
+  FileText,
+  Clock,
+  AlertCircle
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -109,6 +113,57 @@ function AiBlockView({ block }: { block: AiBlock }) {
           )}
         </div>
       );
+    case "checklist":
+      if (!block.checklist) return null;
+      const cl = block.checklist;
+      return (
+        <div className="mt-3 overflow-hidden rounded-2xl border border-primary-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center justify-between border-b border-navy-900/8 pb-2.5">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-navy-900">
+              <FileText className="h-4 w-4 text-primary-600" aria-hidden />
+              <span>Document Assistant: {cl.serviceName}</span>
+            </p>
+            <span className="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold text-primary-800">
+              Verified Checklist
+            </span>
+          </div>
+
+          <div className="mt-3">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-navy-500">Official Required Documents</p>
+            <ul className="mt-1.5 space-y-1.5">
+              {cl.officialRequirements.map((doc, idx) => (
+                <li key={idx} className="flex items-start gap-2 text-xs text-navy-800">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mint-600" aria-hidden />
+                  <div>
+                    <span className="font-semibold">{doc.label}</span>
+                    {doc.note && <span className="text-navy-500"> — {doc.note}</span>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-3 border-t border-navy-900/8 pt-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-navy-500">Before Visiting the Office</p>
+            <ul className="mt-1.5 space-y-1">
+              {cl.beforeVisitingChecks.map((chk, idx) => (
+                <li key={idx} className="flex items-start gap-2 text-xs text-navy-700">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden />
+                  <div>
+                    <span>{chk.check}</span>
+                    {chk.note && <span className="block text-[10px] text-navy-500">{chk.note}</span>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface p-2.5 text-[11px]">
+            <span className="text-navy-600">⏱️ Processing: <strong>{cl.processingTime}</strong></span>
+            <span className="text-navy-600">💰 Fees: <strong>{cl.fees}</strong></span>
+          </div>
+        </div>
+      );
     case "notice":
       return (
         <p className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-800">
@@ -201,9 +256,9 @@ export function CivicChat({ embedded = false }: { embedded?: boolean }) {
           <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-navy-950 bg-mint-400" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-white">Civic AI</p>
+          <p className="text-sm font-bold text-white">CivicPulse AI</p>
           <p className="truncate text-[11px] text-white/55">
-            Your guide to finding government services and offices · grounded in verified sources
+            Government Office & Service Discovery · Grounded in Verified Portals
           </p>
         </div>
         {locationGranted ? (

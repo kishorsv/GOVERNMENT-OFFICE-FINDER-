@@ -925,5 +925,9 @@ export function getOfficeBySlug(slug: string): Office | undefined {
   return OFFICES.find((o) => o.slug === slug);
 }
 
+export function getOfficesForService(serviceId: string): Office[] {
+  return OFFICES.filter((o) => o.services?.includes(serviceId));
+}
+
 export const DISTRICTS = Array.from(new Set(OFFICES.map((o) => o.district))).sort();
 export const STATES = Array.from(new Set(OFFICES.map((o) => o.state))).sort();

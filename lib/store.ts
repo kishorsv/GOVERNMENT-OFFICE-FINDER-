@@ -1,12 +1,12 @@
 import { promises as fs } from "fs";
 import path from "path";
-import type { AuditLog, Office, Report, UserRecord } from "@/data/types";
+import type { AuditLog, Office, Report, UserRecord, CivicIncident, CitizenVerificationEvent, RealTimeOfficeStatus, CivicAlertSubscription } from "@/data/types";
 import { runtimeState, type VerificationOverride } from "./runtime-cache";
 
 /**
  * Lightweight runtime store (JSON file) used for the demo's dynamic data:
- * users, reports and audit logs. In production this maps to PostgreSQL tables
- * (see schema.sql). The file is gitignored so demo data stays local.
+ * users, reports, audit logs, incidents, verification events and real-time status.
+ * In production this maps to PostgreSQL tables (see schema.sql).
  */
 const STORE_DIR = path.join(process.cwd(), "data", "store");
 const STORE_FILE = path.join(STORE_DIR, "db.json");
@@ -19,6 +19,10 @@ interface StoreShape {
   archivedOffices: string[];
   verificationOverrides: Record<string, { status: Office["verification"]["status"]; lastVerified: string; sourceId?: string }>;
   searchLogs: { q: string; zero: boolean; at: string }[];
+  incidents: CivicIncident[];
+  verificationEvents: CitizenVerificationEvent[];
+  officeStatuses: Record<string, RealTimeOfficeStatus>;
+  subscriptions: CivicAlertSubscription[];
 }
 
 let cache: StoreShape | null = null;
@@ -29,8 +33,24 @@ async function readStore(): Promise<StoreShape> {
     const raw = await fs.readFile(STORE_FILE, "utf-8");
     cache = JSON.parse(raw) as StoreShape;
   } catch {
-    cache = { users: [], reports: [], auditLogs: [], customOffices: [], archivedOffices: [], verificationOverrides: {}, searchLogs: [] };
+    cache = {
+      users: [],
+      reports: [],
+      auditLogs: [],
+      customOffices: [],
+      archivedOffices: [],
+      verificationOverrides: {},
+      searchLogs: [],
+      incidents: [],
+      verificationEvents: [],
+      officeStatuses: {},
+      subscriptions: []
+    };
   }
+  if (!cache.incidents) cache.incidents = [];
+  if (!cache.verificationEvents) cache.verificationEvents = [];
+  if (!cache.officeStatuses) cache.officeStatuses = {};
+  if (!cache.subscriptions) cache.subscriptions = [];
   syncRuntimeState(cache);
   return cache;
 }
@@ -173,3 +193,60 @@ export async function logSearch(q: string, zero: boolean): Promise<void> {
   if (s.searchLogs.length > 2000) s.searchLogs = s.searchLogs.slice(-2000);
   await writeStore(s);
 }
+
+// ── Incidents ───────────────────────────────────────────────────────
+export async function listActiveIncidents(): Promise<CivicIncident[]> {
+  const s = await readStore();
+  const now = new Date().toISOString();
+  return (s.incidents || []).filter((inc) => inc.expiresAt > now);
+}
+
+export async function addIncident(incident: CivicIncident): Promise<CivicIncident> {
+  const s = await readStore();
+  s.incidents.unshift(incident);
+  await writeStore(s);
+  return incident;
+}
+
+// ── Citizen Verification Events ─────────────────────────────────────
+export async function listVerificationEvents(officeId?: string): Promise<CitizenVerificationEvent[]> {
+  const s = await readStore();
+  const events = s.verificationEvents || [];
+  if (!officeId) return events;
+  return events.filter((e) => e.officeId === officeId);
+}
+
+export async function addVerificationEvent(event: CitizenVerificationEvent): Promise<CitizenVerificationEvent> {
+  const s = await readStore();
+  s.verificationEvents.unshift(event);
+  await writeStore(s);
+  return event;
+}
+
+// ── Real-Time Office Status ─────────────────────────────────────────
+export async function getOfficeStatus(officeId: string): Promise<RealTimeOfficeStatus | null> {
+  const s = await readStore();
+  return s.officeStatuses?.[officeId] ?? null;
+}
+
+export async function setOfficeStatus(officeId: string, status: RealTimeOfficeStatus): Promise<void> {
+  const s = await readStore();
+  if (!s.officeStatuses) s.officeStatuses = {};
+  s.officeStatuses[officeId] = status;
+  await writeStore(s);
+}
+
+// ── Civic Alert Subscriptions ───────────────────────────────────────
+export async function addSubscription(sub: CivicAlertSubscription): Promise<CivicAlertSubscription> {
+  const s = await readStore();
+  if (!s.subscriptions) s.subscriptions = [];
+  s.subscriptions.push(sub);
+  await writeStore(s);
+  return sub;
+}
+
+export async function listSubscriptions(): Promise<CivicAlertSubscription[]> {
+  const s = await readStore();
+  return s.subscriptions || [];
+}
+
