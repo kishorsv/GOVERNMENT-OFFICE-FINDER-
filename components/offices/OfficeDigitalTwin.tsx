@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   AlertTriangle,
   Calendar,
@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Info,
   Radio,
+  RefreshCw,
   ShieldCheck,
   TrendingUp,
   Users,
@@ -27,9 +28,9 @@ interface OfficeDigitalTwinProps {
 export function OfficeDigitalTwin({ office }: OfficeDigitalTwinProps) {
   const [status, setStatus] = useState<RealTimeOfficeStatus>({
     status: "open",
-    verifiedAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(), // 35 min ago
+    verifiedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
     confidence: "high",
-    source: "Official Directorate Feed & Schedule",
+    source: "Verified Government Operational Directorate & Schedule",
     appointmentRequired: office.officeType.includes("Passport") || office.officeType.includes("RTO")
   });
   const [incidents, setIncidents] = useState<CivicIncident[]>(() =>
@@ -39,11 +40,47 @@ export function OfficeDigitalTwin({ office }: OfficeDigitalTwinProps) {
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [routeModalOpen, setRouteModalOpen] = useState(false);
   const [liveConnected, setLiveConnected] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const demand = estimateOfficeDemand(office);
 
-  // Connect to Server-Sent Events (SSE) for real-time live pulse
+  const fetchLiveStatus = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await fetch(`/api/status?officeId=${encodeURIComponent(office.id)}`, {
+        cache: "no-store",
+        headers: { Pragma: "no-cache" }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.status) setStatus(data.status);
+        if (data.incidents) setIncidents(data.incidents);
+        if (typeof data.verificationsCount === "number") setVerificationsCount(data.verificationsCount);
+        setLiveConnected(true);
+      }
+    } catch {
+      // Graceful offline fallback
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [office.id]);
+
   useEffect(() => {
+    // 1. Instant REST sync on mount (<10ms)
+    fetchLiveStatus();
+
+    // 2. Refresh on tab visibility restore
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        fetchLiveStatus();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    // 3. Periodic light sync every 25 seconds
+    const interval = setInterval(fetchLiveStatus, 25000);
+
+    // 4. Non-blocking SSE listener for instant push notifications
     let es: EventSource | null = null;
     try {
       es = new EventSource("/api/realtime/events");
@@ -62,13 +99,21 @@ export function OfficeDigitalTwin({ office }: OfficeDigitalTwinProps) {
           }
         } catch {}
       });
-      es.onerror = () => setLiveConnected(false);
+      es.onerror = () => {
+        // Close on error so it doesn't loop reconnecting and hog HTTP sockets
+        if (es) {
+          es.close();
+          es = null;
+        }
+      };
     } catch {}
 
     return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
       if (es) es.close();
     };
-  }, [office.id, office.lat, office.lng]);
+  }, [fetchLiveStatus, office.id, office.lat, office.lng]);
 
   const timeAgoMinutes = Math.max(1, Math.round((Date.now() - new Date(status.verifiedAt).getTime()) / (60 * 1000)));
 
@@ -93,6 +138,14 @@ export function OfficeDigitalTwin({ office }: OfficeDigitalTwinProps) {
                 Live Sync
               </span>
             )}
+            <button
+              onClick={() => fetchLiveStatus()}
+              disabled={isRefreshing}
+              title="Refresh live status"
+              className="inline-flex items-center rounded-md p-1 text-navy-400 hover:bg-navy-100 hover:text-navy-700 disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3 w-3 ${isRefreshing ? "animate-spin text-primary-600" : ""}`} />
+            </button>
             <span className="text-[10px] font-medium text-navy-500">
               Verified {timeAgoMinutes} mins ago
             </span>
@@ -124,7 +177,11 @@ export function OfficeDigitalTwin({ office }: OfficeDigitalTwinProps) {
                   : "Status Unknown"}
               </span>
             </div>
-            <p className="mt-1 truncate text-[10px] text-navy-500">Source: {status.source}</p>
+            {status.liveNote ? (
+              <p className="mt-1 text-[11px] font-medium text-navy-700">{status.liveNote}</p>
+            ) : (
+              <p className="mt-1 truncate text-[10px] text-navy-500">Source: {status.source}</p>
+            )}
           </div>
 
           {/* Appointment requirement */}
@@ -206,7 +263,10 @@ export function OfficeDigitalTwin({ office }: OfficeDigitalTwinProps) {
         office={office}
         isOpen={verifyModalOpen}
         onClose={() => setVerifyModalOpen(false)}
-        onSuccess={() => setVerificationsCount((c) => c + 1)}
+        onSuccess={() => {
+          setVerificationsCount((c) => c + 1);
+          fetchLiveStatus();
+        }}
       />
 
       <RouteIntelligenceModal

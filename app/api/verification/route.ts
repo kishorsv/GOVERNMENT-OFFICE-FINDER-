@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addVerificationEvent, listVerificationEvents, uid } from "@/lib/store";
+import { addVerificationEvent, listVerificationEvents, setOfficeStatus, uid } from "@/lib/store";
 import { dispatchCivicEvent } from "@/lib/realtime";
-import type { CitizenVerificationEvent } from "@/data/types";
+import type { CitizenVerificationEvent, RealTimeOfficeStatus } from "@/data/types";
 
 // In-memory rate limiting map: ip -> last timestamp
 const rateLimits = new Map<string, number>();
@@ -60,6 +60,20 @@ export async function POST(req: NextRequest) {
     };
 
     await addVerificationEvent(event);
+
+    // If citizen reported a live operational status, update office status immediately
+    if (reportedStatus && ["open", "break", "closed"].includes(reportedStatus)) {
+      const updatedStatus: RealTimeOfficeStatus = {
+        status: reportedStatus,
+        verifiedAt: new Date().toISOString(),
+        confidence: "high",
+        source: "Citizen Ground Verification",
+        appointmentRequired: false,
+        liveNote: `Citizen verified on ground (${reportedStatus === "open" ? "Counters active" : reportedStatus === "break" ? "Lunch break" : "Counters shut"})`
+      };
+      await setOfficeStatus(officeId, updatedStatus);
+      dispatchCivicEvent("status_change", updatedStatus, officeId);
+    }
 
     // Broadcast real-time update
     dispatchCivicEvent("verification_event", event, officeId);
