@@ -6,12 +6,13 @@
 
  ⚠️ **CivicFind is NOT an official government website.** It is an independent civic-information platform. It never impersonates the Government of India or any state government, never invents government information, and always links to official sources. Every record shows its verification status, source and last-verified date.
 
- ## 🌐 Live Demo
+ ### 🚀 Live Demo
 
-🚀 **[CivicFind — Government Office Finder](https://government-office-finder.vercel.app/)**
+[**AI Freelancer Marketplace — Live Demo**](https://ai-freelancer-marketplace-s7i8.vercel.app/)
+
 
 Explore the live project:
-https://government-office-finder.vercel.app/
+https://ai-freelancer-marketplace-s7i8.vercel.app/
 
 ---
 
